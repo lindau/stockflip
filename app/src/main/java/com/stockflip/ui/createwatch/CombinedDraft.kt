@@ -49,7 +49,11 @@ internal fun buildCombined(symbol: String, conditions: List<ConditionDraft>): Co
     val rules = conditions.map { c ->
         val v = c.value.trim().parseDecimal()?.takeIf { it.isFinite() }
             ?: return CombinedResult.Invalid("Alla villkor måste ha ett giltigt värde")
-        if (c.kind == ConditionKind.DRAWDOWN && v !in 0.0..100.0) return CombinedResult.Invalid("Procent måste vara mellan 0 och 100")
+        // Samma gränser som AlertRule:s init-kontroller – annars kastar ruleFor mitt i förhandsvisningen.
+        if (c.kind == ConditionKind.DRAWDOWN && (v <= 0.0 || v > 100.0)) return CombinedResult.Invalid("Procent måste vara mellan 0 och 100")
+        if (c.kind != ConditionKind.PRICE && c.kind != ConditionKind.DRAWDOWN && v <= 0.0) {
+            return CombinedResult.Invalid("Värdet måste vara större än 0")
+        }
         ruleFor(symbol, c, v)
     }
     var expr: AlertExpression = AlertExpression.Single(rules.first())
