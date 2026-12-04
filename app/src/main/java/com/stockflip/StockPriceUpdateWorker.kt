@@ -12,13 +12,45 @@ import androidx.work.WorkerParameters
 import kotlinx.coroutines.delay
 import com.stockflip.repository.TriggerHistoryRepository
 import java.text.SimpleDateFormat
+import java.time.Clock
 import java.util.Date
 import java.util.Locale
 
-class StockPriceUpdateWorker(
-    private val context: Context,
-    workerParams: WorkerParameters
+class StockPriceUpdateWorker internal constructor(
+    context: Context,
+    workerParams: WorkerParameters,
+    private val dependenciesProvider: (Context) -> Dependencies,
+    // null = riktig Android-notis via showNotification. Tester injicerar en fångare.
+    private val notifier: ((TriggerNotification) -> Unit)?,
+    private val clock: Clock
 ) : CoroutineWorker(context, workerParams) {
+
+    /** Används av WorkManagers standard-WorkerFactory (reflektion på (Context, WorkerParameters)). */
+    constructor(context: Context, workerParams: WorkerParameters) : this(
+        context,
+        workerParams,
+        dependenciesProvider = { appContext ->
+            val database = StockPairDatabase.getDatabase(appContext)
+            Dependencies(database.watchItemDao(), database.triggerHistoryDao(), YahooFinanceService)
+        },
+        notifier = null,
+        clock = Clock.systemDefaultZone()
+    )
+
+    internal class Dependencies(
+        val watchItemDao: WatchItemDao,
+        val triggerHistoryDao: TriggerHistoryDao,
+        val marketDataService: MarketDataService
+    )
+
+    internal data class TriggerNotification(
+        val title: String,
+        val message: String,
+        val ticker: String? = null,
+        val companyName: String? = null,
+        val pairWatchItemId: Int? = null,
+        val watchItemId: Int? = null
+    )
 
     private data class TriggerNotificationPayload(
         val title: String,
@@ -27,13 +59,11 @@ class StockPriceUpdateWorker(
 
     override suspend fun doWork(): Result {
         var attempt = 1
-        
+
         while (true) {
             try {
                 Log.d(TAG, "Starting price update (attempt $attempt)")
-                val database = StockPairDatabase.getDatabase(applicationContext)
-                val yahooFinanceService = YahooFinanceService
-                evaluateWatchItemAlerts(database, yahooFinanceService)
+                evaluateWatchItemAlerts(dependenciesProvider(applicationContext))
 
                 return Result.success()
                 
@@ -51,16 +81,17 @@ class StockPriceUpdateWorker(
         }
     }
 
-    private fun showNotification(
-        title: String,
-        message: String,
-        ticker: String? = null,
-        companyName: String? = null,
-        pairWatchItemId: Int? = null,
-        watchItemId: Int? = null,
-        triggerTitle: String? = null,
-        triggerMessage: String? = null
-    ) {
+    private fun notify(notification: TriggerNotification) {
+        notifier?.invoke(notification) ?: showNotification(notification)
+    }
+
+    private fun showNotification(notification: TriggerNotification) {
+        val title = notification.title
+        val message = notification.message
+        val ticker = notification.ticker
+        val companyName = notification.companyName
+        val pairWatchItemId = notification.pairWatchItemId
+        val watchItemId = notification.watchItemId
         // Ordningen pair → stock → alerts MÅSTE matcha MainActivity.handleDeepLinkIntent exakt,
         // annars byggs olika kanoniska payloads och HMAC-token avvisas.
         val destination: NotificationDestination? = when {
@@ -86,8 +117,8 @@ class StockPriceUpdateWorker(
             }
             // Behövs för både stock-highlight och alerts-fallback (Combined utan ticker).
             watchItemId?.let { putExtra(AppActivity.EXTRA_OPEN_WATCH_ID, it) }
-            putExtra(AppActivity.EXTRA_TRIGGER_TITLE, triggerTitle ?: title)
-            putExtra(AppActivity.EXTRA_TRIGGER_MESSAGE, triggerMessage ?: message)
+            putExtra(AppActivity.EXTRA_TRIGGER_TITLE, title)
+            putExtra(AppActivity.EXTRA_TRIGGER_MESSAGE, message)
             destination?.let {
                 putExtra(AppActivity.EXTRA_NOTIFICATION_TOKEN, NotificationNavigationSecurity.issueToken(it))
             }
@@ -129,16 +160,16 @@ class StockPriceUpdateWorker(
         Log.d(TAG, "Sent trigger notification")
     }
 
-    private suspend fun evaluateWatchItemAlerts(
-        database: StockPairDatabase,
-        marketDataService: MarketDataService
-    ) {
-        val watchItemDao = database.watchItemDao()
-        val triggerHistoryRepository = TriggerHistoryRepository(database.triggerHistoryDao())
+    private suspend fun evaluateWatchItemAlerts(dependencies: Dependencies) {
+        val watchItemDao = dependencies.watchItemDao
+        val marketDataService = dependencies.marketDataService
+        val triggerHistoryRepository = TriggerHistoryRepository(dependencies.triggerHistoryDao)
         val activeItems = watchItemDao.getAllWatchItems().filter { it.isActive }
         if (activeItems.isEmpty()) return
 
-        val today = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
+        val now = clock.instant()
+        val nowMillis = now.toEpochMilli()
+        val today = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date(nowMillis))
 
         // Collect unique tickers and which key metrics are needed per ticker
         val tickers = mutableSetOf<String>()
@@ -250,11 +281,11 @@ class StockPriceUpdateWorker(
                     (item.watchType as? WatchType.Combined)?.expression?.getSymbols().orEmpty())
                     .associateWith { exchanges[it] }
                 if (itemSymbols.isNotEmpty() &&
-                    !StockMarketScheduler.isAnyRelevantMarketOpen(itemSymbols)) {
+                    !StockMarketScheduler.isAnyRelevantMarketOpen(itemSymbols, now)) {
                     Log.d(TAG, "Skipping watch item – ingen relevant marknad öppen")
                     continue
                 }
-                if (item.recheckSkipsRemaining > 0 && item.canTrigger(today)) {
+                if (item.recheckSkipsRemaining > 0 && item.canTrigger(today, nowMillis = nowMillis)) {
                     // Nyligen återaktiverad dagsrörelse: hoppa över denna kontroll (se reactivate()).
                     watchItemDao.update(item.copy(recheckSkipsRemaining = item.recheckSkipsRemaining - 1))
                     continue
@@ -280,9 +311,9 @@ class StockPriceUpdateWorker(
                     continue
                 }
                 val triggered = if (item.watchType is WatchType.PricePair) {
-                    item.canTrigger(today, pairTriggerSide)
+                    item.canTrigger(today, pairTriggerSide, nowMillis)
                 } else {
-                    item.canTrigger(today) && (evaluateWatchItem(item, snapshots) ?: false)
+                    item.canTrigger(today, nowMillis = nowMillis) && (evaluateWatchItem(item, snapshots) ?: false)
                 }
                 if (triggered) {
                     // Läs om raden färskt precis före skrivning. Under nätverksanropen ovan kan
@@ -291,9 +322,9 @@ class StockPriceUpdateWorker(
                     val fresh = watchItemDao.getWatchItemById(item.id) ?: continue
                     if (!fresh.isActive || fresh.recheckSkipsRemaining > 0 || fresh.awaitingCrossing) continue
                     val stillTriggerable = if (fresh.watchType is WatchType.PricePair) {
-                        fresh.canTrigger(today, pairTriggerSide)
+                        fresh.canTrigger(today, pairTriggerSide, nowMillis)
                     } else {
-                        fresh.canTrigger(today) && (evaluateWatchItem(fresh, snapshots) ?: false)
+                        fresh.canTrigger(today, nowMillis = nowMillis) && (evaluateWatchItem(fresh, snapshots) ?: false)
                     }
                     if (!stillTriggerable) {
                         Log.d(TAG, "Skipping trigger – watch item changed concurrently")
@@ -301,27 +332,22 @@ class StockPriceUpdateWorker(
                     }
                     val payload = buildTriggerNotificationPayload(fresh, snapshots)
                     when (fresh.watchType) {
-                        is WatchType.PricePair -> {
-                            showNotification(
+                        is WatchType.PricePair -> notify(
+                            TriggerNotification(
                                 title = payload.title,
                                 message = payload.message,
-                                pairWatchItemId = fresh.id,
-                                triggerTitle = payload.title,
-                                triggerMessage = payload.message
+                                pairWatchItemId = fresh.id
                             )
-                        }
-                        else -> {
-                            val ticker = fresh.ticker ?: fresh.ticker1
-                            showNotification(
+                        )
+                        else -> notify(
+                            TriggerNotification(
                                 title = payload.title,
                                 message = payload.message,
-                                ticker = ticker,
+                                ticker = fresh.ticker ?: fresh.ticker1,
                                 companyName = fresh.companyName,
-                                watchItemId = fresh.id,
-                                triggerTitle = payload.title,
-                                triggerMessage = payload.message
+                                watchItemId = fresh.id
                             )
-                        }
+                        )
                     }
                     val triggeredItem = fresh.markAsTriggered(today, pairTriggerSide)
                     val updatedItem = when (fresh.watchType) {
