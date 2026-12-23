@@ -105,7 +105,7 @@ internal fun MarketScreen(
         when (content) {
             MarketContent.Hint -> ResultsWithIndex(emptyList(), onResultClick, onClearRecent, movers, podcasts)
             MarketContent.Loading -> Column { repeat(5) { SkeletonRow() } }
-            MarketContent.NoResults -> EmptyState("Inga träffar för \"${query.trim()}\".")
+            MarketContent.NoResults -> EmptyState(androidx.compose.ui.res.stringResource(com.stockflip.R.string.watchlist_inga_traffar, query.trim()))
             is MarketContent.Failed -> EmptyState(content.message, actionLabel = stringResource(R.string.market_forsok_igen), onAction = onRetry)
             is MarketContent.Results -> ResultList(content.items, header = null, onResultClick, onAction = null)
             is MarketContent.Recent -> ResultsWithIndex(content.items, onResultClick, onClearRecent, movers, podcasts)

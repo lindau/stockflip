@@ -453,6 +453,6 @@ private fun AlertRow(
             highlighted = triggered,
         )
         val action = alertActionFor(triggered, alert.item.isActive)
-        TextButton(onClick = { onAlertAction(alert, action) }) { Text(action.label) }
+        TextButton(onClick = { onAlertAction(alert, action) }) { Text(stringResource(action.labelRes)) }
     }
 }

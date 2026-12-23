@@ -367,6 +367,7 @@ private fun SwipeableRow(
     val haptics = LocalHapticFeedback.current
     val deleteLabel = stringResource(R.string.watchlist_ta_bort)
     val action = alertActionFor(triggered = row.triggered, isActive = !row.paused)
+    val actionLabel = stringResource(action.labelRes)
     // confirmValueChange sparas av rememberSwipeToDismissBoxState vid första komponeringen; utan dessa läser den
     // gamla värden (t.ex. "Pausa" trots att raden redan är pausad).
     val currentRow by rememberUpdatedState(row)
@@ -402,7 +403,7 @@ private fun SwipeableRow(
                 contentAlignment = if (toRight) Alignment.CenterStart else Alignment.CenterEnd,
             ) {
                 if (toRight) {
-                    Text(action.label, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(actionLabel, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 } else {
                     Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.watchlist_ta_bort), tint = MaterialTheme.colorScheme.error)
                 }
@@ -413,7 +414,7 @@ private fun SwipeableRow(
             Modifier.background(MaterialTheme.colorScheme.background).semantics {
                 // Svepgesterna har inget tillgängligt alternativ annars.
                 customActions = listOf(
-                    CustomAccessibilityAction(action.label) { onRowAction(row, action); true },
+                    CustomAccessibilityAction(actionLabel) { onRowAction(row, action); true },
                     CustomAccessibilityAction(deleteLabel) { onDelete(row); true },
                 )
             },

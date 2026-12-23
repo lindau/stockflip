@@ -60,8 +60,10 @@ internal fun compactMoney(value: Double, currency: String): String {
 }
 
 /** Vad man kan göra med en bevakning direkt från raden på aktiedetaljen. */
-internal enum class AlertAction(val label: String) {
-    Reactivate("Återaktivera"), Resume("Aktivera"), Pause("Pausa")
+internal enum class AlertAction(@androidx.annotation.StringRes val labelRes: Int) {
+    Reactivate(com.stockflip.R.string.alert_action_reactivate),
+    Resume(com.stockflip.R.string.alert_action_resume),
+    Pause(com.stockflip.R.string.alert_action_pause),
 }
 
 /** Utlöst → återaktivera; pausad (ej utlöst) → aktivera; annars → pausa. */

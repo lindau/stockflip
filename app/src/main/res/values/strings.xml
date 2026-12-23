@@ -71,6 +71,9 @@
     <string name="watchlist_vy_bevakningar">Per bevakning</string>
     <string name="watchlist_vy_per_aktie">Per aktie</string>
     <string name="watchlist_utlost">Utlöst</string>
+    <string name="alert_action_reactivate">Återaktivera</string>
+    <string name="alert_action_resume">Aktivera</string>
+    <string name="alert_action_pause">Pausa</string>
     <string name="watchlist_inga_traffar">Inga träffar för \"%1$s\".</string>
     <string name="watchlist_vy_aktier">Aktier</string>
     <string name="watchlist_aktiepar">Aktiepar</string>
