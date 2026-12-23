@@ -99,12 +99,12 @@ Hela UI:t är **Jetpack Compose** (Material 3), med `AppActivity` som enda Activ
 
 ## Dokumentation
 
-Användarhandboken har **två kopior som alltid ska vara identiska**:
+Användarhandboken finns i `docs/MANUAL.md` (appen kopierar den vid bygget):
 - `docs/MANUAL.md` — läsbar direkt i repot
-- `app/src/main/assets/manual.md` — används av appen (visas i Inställningar → Hjälp via `DocumentScreen`)
+- Appen får sin kopia av manualen (och ändringsloggen) automatiskt vid bygget (Gradle-uppgiften `copyDocsToAssets`, till `build/generated/docs-assets`). Redigera bara `docs/`; visas i Inställningar → Hjälp via `DocumentScreen`
 - `docs/DOCUMENTATION_MAP.md` — översikt över aktiv dokumentation, referenser och genererat material
 
-När du uppdaterar manualen måste du uppdatera **båda filerna**. När en ny bevakningsttyp, UI-funktion eller ett användarflöde läggs till eller ändras, uppdatera båda kopiorna. Detta gäller speciellt:
+När en ny bevakningstyp, UI-funktion eller ett användarflöde läggs till eller ändras, uppdatera `docs/MANUAL.md`. Detta gäller speciellt:
 - Nya bevakningsttyper eller ändringar i befintliga (trigger-villkor, engångs/återkommande)
 - Ändringar i hur notiser fungerar eller vad som händer vid utlösning
 - Ny navigation eller nya flikar

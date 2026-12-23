@@ -28,7 +28,6 @@ class StockFlipApplication : Application(), ImageLoaderFactory {
         // faktiskt öppnas, i stället för vid varje kallstart.
         WorkManager.initialize(this, config)
         StockPriceUpdater.startPeriodicUpdate(this)
-        TriggerSeenTracker.init(this)
         AppUpdateSettings.init(this)
         AppUpdateScheduler.schedulePeriodicCheck(this)
     }

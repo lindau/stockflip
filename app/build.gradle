@@ -97,7 +97,20 @@ def logoDevToken = localProperties.getProperty("LOGO_DEV_TOKEN", "pk_aAXNDchkShy
 // local.properties must have this feature fully inert.
 def podcastAnalysisBaseUrl = localProperties.getProperty("PODCAST_ANALYSIS_BASE_URL", "")
 
+// Manual och ändringslogg finns bara i docs/; appen får sina kopior vid bygget (assets/ checkas inte in).
+def docsAssetsDir = layout.buildDirectory.dir("generated/docs-assets").get().asFile
+tasks.register('copyDocsToAssets', Copy) {
+    from("$rootDir/docs") {
+        include 'MANUAL.md', 'CHANGELOG.md'
+        rename 'MANUAL.md', 'manual.md'
+        rename 'CHANGELOG.md', 'changelog.md'
+    }
+    into docsAssetsDir
+}
+preBuild.dependsOn 'copyDocsToAssets'
+
 android {
+    sourceSets.main.assets.srcDir(docsAssetsDir)
     namespace = 'com.stockflip'
     compileSdk = 35
 

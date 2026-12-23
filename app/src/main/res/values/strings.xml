@@ -1,46 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">StockFlip</string>
-    <string name="last_updated">Last updated: %1$s</string>
-    <string name="icon_description">Icon</string>
 
     <string name="alerts_empty_title">Inga bevakningar ännu</string>
     <string name="alerts_empty_subtitle">Lägg till en aktie och skapa din första bevakning</string>
 
-    <string name="stocks_empty_title">Ingen översikt ännu</string>
-    <string name="stocks_empty_subtitle">Gå till fliken Bevakningar och tryck + för att lägga till din första bevakning</string>
-    <string name="stocks_only_pairs_title">Bara aktiepar än så länge</string>
-    <string name="stocks_only_pairs_subtitle">Dina aktiepar finns i fliken Par. Lägg till en bevakning på en aktie i fliken Bevakningar för att fylla översikten.</string>
-    <string name="overview_mode_cases">Bevakningar</string>
-    <string name="overview_mode_stocks">Aktier</string>
-    <string name="pairs_empty_title">Inga aktiepar ännu</string>
-    <string name="pairs_empty_subtitle">Tryck + för att lägga till ett aktiepar</string>
-
-    <string name="alert_delete_title">Ta bort bevakning</string>
-    <string name="alert_delete_message">Är du säker på att du vill ta bort den här bevakningen?</string>
-    <string name="alert_delete_positive">Ta bort</string>
-    <string name="alert_delete_negative">Avbryt</string>
-    <string name="alert_deleted">Bevakning borttagen</string>
-    <string name="alert_deactivated">Bevakning pausad</string>
-    <string name="alert_activated">Bevakning aktiverad</string>
-    <string name="alert_undo">Ångra</string>
-    <string name="alerts_refresh_failed">Kunde inte uppdatera – visar senast kända värden</string>
-    <string name="stock_detail_load_failed">Kunde inte hämta kursdata. Kontrollera anslutningen och försök igen.</string>
     <string name="retry">Försök igen</string>
-    <string name="add_button_pair">Lägg till aktiepar</string>
-    <string name="add_button_stock">Lägg till aktie</string>
-    <string name="stock_detail_no_alerts">Inga bevakningar för denna aktie/krypto</string>
-    <string name="stock_detail_alerts_load_failed">%1$s. Dra nedåt för att försöka igen.</string>
-    <string name="watch_items_load_failed_title">Kunde inte visa bevakningar</string>
 
     <string name="nav_watchlist">Bevakningar</string>
     <string name="nav_market">Marknad</string>
     <string name="nav_settings">Inställningar</string>
-    <string name="tab_stocks">Översikt</string>
-    <string name="tab_pairs">Par</string>
-    <string name="tab_alerts">Bevakningar</string>
-    <string name="rules_subtitle">0 utlösta idag · 0 aktiva</string>
-    <string name="rules_subtitle_format">%1$d utlösta idag · %2$d aktiva</string>
     <string name="alerts_empty_active_title">Inga aktiva bevakningar</string>
     <string name="alerts_empty_active_subtitle">Aktivera en bevakning eller skapa en ny för att se den här.</string>
     <string name="alerts_empty_triggered_title">Inga triggade bevakningar</string>
@@ -51,61 +20,27 @@
     <string name="alerts_empty_metrics_subtitle">Skapa ett P/E-, P/S- eller yield-larm för att fylla den här vyn.</string>
     <string name="alerts_empty_pairs_title">Inga parbevakningar</string>
     <string name="alerts_empty_pairs_subtitle">Skapa ett aktiepar för att bevaka när spreaden når din nivå, oavsett riktning.</string>
-    <string name="filter_all">Alla</string>
-    <string name="filter_active">Aktiva</string>
-    <string name="filter_triggered">Triggade</string>
-    <string name="filter_price">Pris</string>
-    <string name="filter_metrics">Nyckeltal</string>
-    <string name="filter_pairs">Par</string>
-    <string name="batch_activate">Aktivera</string>
-    <string name="batch_pause">Pausa</string>
-    <string name="batch_delete">Ta bort</string>
-    <string name="batch_cancel">Avsluta</string>
-    <string name="batch_selected_count">%1$d valda</string>
-    <string name="batch_reactivate_all">Återaktivera alla</string>
 
-    <string name="title_add_stock">Lägg till aktie eller krypto</string>
-    <string name="add_stock_search_hint">Sök aktie eller krypto…</string>
-    <string name="add_stock_empty">Skriv minst två tecken för att söka efter aktier eller krypto.</string>
-    <string name="add_stock_no_results">Det finns inga träffar för din sökning.</string>
-    <string name="add_stock_error">Sökningen misslyckades. Kontrollera anslutningen och försök igen.</string>
     <string name="pair_deleted">Bevakning borttagen</string>
     <string name="pair_delete_failed">Kunde inte ta bort aktieparet</string>
     <string name="pair_reactivate_failed">Kunde inte återaktivera bevakningen</string>
 
     <!-- Redigera bevakning - prisintervall -->
-    <string name="dialog_edit_price_range_title">Redigera prisintervall-bevakning</string>
-    <string name="dialog_button_update">Uppdatera</string>
     <string name="dialog_button_cancel">Avbryt</string>
-    <string name="dialog_button_remove">Ta bort</string>
-    <string name="dialog_price_range_invalid">Ange giltiga prisintervall (min &lt; max)</string>
-    <string name="dialog_fill_all_fields">Fyll i alla fält</string>
-    <string name="toast_price_range_updated">Prisintervall-bevakning uppdaterad</string>
-    <string name="toast_watch_update_failed">Kunde inte uppdatera bevakning: %1$s</string>
 
     <!-- Backup/Restore -->
-    <string name="menu_export">Exportera data</string>
-    <string name="menu_import">Importera data</string>
     <string name="import_confirm_title">Importera data</string>
     <string name="import_confirm_message">Nuvarande bevakningar ersätts med %1$d bevakningar och %2$d aktiepar från backupen. Fortsätt?</string>
     <string name="import_success">Ersatte nuvarande bevakningar med %1$d bevakningar och %2$d aktiepar</string>
     <string name="import_error">Kunde inte importera: %1$s</string>
 
     <!-- App-uppdatering -->
-    <string name="menu_check_update">Sök efter uppdateringar</string>
 
     <!-- Anteckningar -->
-    <string name="notes_card_title">Anteckning</string>
-    <string name="notes_placeholder">Tryck för att lägga till anteckning...</string>
-    <string name="notes_input_hint">Anteckning</string>
-    <string name="notes_dialog_title">Redigera anteckning</string>
 
     <!-- Sortering -->
 
     <!-- Handelsplattformar -->
-    <string name="trading_platforms_header">Handelsplattformar</string>
-    <string name="open_avanza">Öppna på Avanza</string>
-    <string name="open_nordnet">Öppna på Nordnet</string>
 
     <!-- Nya Compose-UI:t -->
     <string name="settings_installningar">Inställningar</string>
@@ -131,7 +66,6 @@
     <string name="market_movers_omsatta">Omsatta</string>
     <string name="market_movers_trendar">Trendar</string>
     <string name="market_movers_tom">Inga aktier att visa just nu.</string>
-    <string name="market_sok_pa_namn_eller_ticker_t_ex_volvo_aapl">Sök på namn eller ticker, t.ex. Volvo, AAPL eller BTC.</string>
     <string name="watchlist_bevakningar">Bevakningar</string>
     <string name="watchlist_aktie_sok_i_marknad">Aktie (sök i Marknad)</string>
     <string name="watchlist_vy_bevakningar">Per bevakning</string>
@@ -142,7 +76,6 @@
     <string name="watchlist_aktiepar">Aktiepar</string>
     <string name="watchlist_kombinerad">Kombinerad</string>
     <string name="watchlist_sok_bland_bevakningar">Sök</string>
-    <string name="watchlist_uppdatera">Uppdatera</string>
     <string name="watchlist_ny_bevakning">Ny bevakning</string>
     <string name="watchlist_ta_bort">Ta bort</string>
     <string name="watchlist_forsok_igen">Försök igen</string>

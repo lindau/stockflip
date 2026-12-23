@@ -166,7 +166,7 @@ object AppSecurityManager {
 
     // KeyStore.getInstance(...).load(null) gör diskoperationer och var tidigare den
     // dyraste delen av varje encrypt()/decrypt()-anrop — dyrt när det körs upprepade
-    // gånger inifrån listornas sorteringskomparatorer (se TriggerSeenTracker). Nyckeln
+    // gånger inifrån listornas sorteringskomparatorer. Nyckeln
     // ändras inte under appens livstid, så den cachas i minnet efter första hämtningen.
     @Volatile
     private var cachedMasterKey: SecretKey? = null

@@ -6,8 +6,8 @@ This file separates the documentation that is actively maintained from material 
 
 - `README.md` - project overview and setup
 - `CLAUDE.md` - agent guidance for working in this repo
-- `docs/MANUAL.md` and `app/src/main/assets/manual.md` - user manual; keep these two files identical
-- `docs/CHANGELOG.md` and `app/src/main/assets/changelog.md` - changelog; keep these two files identical
+- `docs/MANUAL.md` - user manual; copied into the app at build time (`copyDocsToAssets`)
+- `docs/CHANGELOG.md` - changelog; copied into the app at build time
 - `.planning/PROJECT.md`, `.planning/REQUIREMENTS.md`, `.planning/STATE.md`, `.planning/codebase/*` - planning and codebase context used by the local workflow
 
 ## Reference / design material
