@@ -245,6 +245,17 @@ class MainViewModel(
         }
     }
 
+    /** Skriver tillbaka ett tidigare tillstånd oförändrat (ångra Återaktivera). */
+    suspend fun restoreWatchItem(watchItem: WatchItem): Boolean = try {
+        watchItemDao.update(watchItem)
+        syncWatchItemsAfterMutation()
+        true
+    } catch (e: Exception) {
+        Log.e(TAG, "Error restoring watch item: ${e.message}")
+        _actionError.tryEmit("Kunde inte ångra")
+        false
+    }
+
     suspend fun reactivateWatchItem(watchItem: WatchItem): WatchReactivationResult {
         try {
             Log.d(TAG, "Reactivating watch item")

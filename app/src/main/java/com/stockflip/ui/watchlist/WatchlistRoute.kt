@@ -1,6 +1,7 @@
 package com.stockflip.ui.watchlist
 
 import androidx.compose.material3.SnackbarDuration
+import com.stockflip.R
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -121,7 +122,7 @@ internal fun WatchlistRoute(
         },
         onDelete = { row ->
             val target = items.firstOrNull { it.item.id == row.id }?.item ?: return@WatchlistScreen
-            scope.launch { deleteWithUndo(viewModel, snackbarHostState, target, row.title) }
+            scope.launch { deleteWithUndo(viewModel, snackbarHostState, context, target, row.title) }
         },
         onRowAction = { row, action ->
             val target = items.firstOrNull { it.item.id == row.id }?.item
@@ -130,15 +131,20 @@ internal fun WatchlistRoute(
                     AlertAction.Reactivate -> {
                         val result = try { viewModel.reactivateWatchItem(target) } catch (e: Exception) { null }
                         snackbarHostState.currentSnackbarData?.dismiss()
-                        snackbarHostState.showSnackbar(result?.toUserMessage() ?: "Kunde inte återaktivera bevakningen")
+                        val undo = snackbarHostState.showSnackbar(
+                            message = result?.toUserMessage() ?: context.getString(R.string.watchlist_aterakt_fel),
+                            actionLabel = if (result != null) context.getString(R.string.watchlist_angra) else null,
+                            duration = SnackbarDuration.Long,
+                        )
+                        if (undo == SnackbarResult.ActionPerformed) viewModel.restoreWatchItem(target)
                     }
                     AlertAction.Pause, AlertAction.Resume -> {
                         val activate = action == AlertAction.Resume
                         if (viewModel.toggleWatchItemActive(target, activate)) {
                             snackbarHostState.currentSnackbarData?.dismiss()
                             val result = snackbarHostState.showSnackbar(
-                                message = if (activate) "Bevakningen är aktiv" else "Bevakningen är pausad",
-                                actionLabel = "Ångra",
+                                message = context.getString(if (activate) R.string.watchlist_aktiv else R.string.watchlist_pausad),
+                                actionLabel = context.getString(R.string.watchlist_angra),
                                 duration = SnackbarDuration.Long,
                             )
                             if (result == SnackbarResult.ActionPerformed) viewModel.toggleWatchItemActive(target, !activate)
@@ -149,16 +155,17 @@ internal fun WatchlistRoute(
         },
         showSwipeHint = !swipeHintSeen && sections.triggered.size + sections.waiting.size > 0,
         onDismissSwipeHint = { swipeHintSeen = true; prefs.edit().putBoolean("swipe_hint_seen", true).apply() },
+        fabLifted = snackbarHostState.currentSnackbarData != null,
         onReactivateAll = {
             scope.launch {
                 val count = try { viewModel.reactivateAllTriggered() } catch (e: Exception) { -1 }
                 snackbarHostState.currentSnackbarData?.dismiss()
                 snackbarHostState.showSnackbar(
                     when {
-                        count < 0 -> "Kunde inte återaktivera bevakningarna"
-                        count == 0 -> "Inga utlösta bevakningar att återaktivera"
-                        count == 1 -> "1 bevakning återställd"
-                        else -> "$count bevakningar återställda"
+                        count < 0 -> context.getString(R.string.watchlist_alla_fel)
+                        count == 0 -> context.getString(R.string.watchlist_alla_inga)
+                        count == 1 -> context.getString(R.string.watchlist_alla_en)
+                        else -> context.getString(R.string.watchlist_alla_flera, count)
                     }
                 )
             }
@@ -173,7 +180,7 @@ internal fun WatchlistRoute(
 
     val save: suspend (WatchItem) -> String? = { item ->
         val ok = if (item.id == 0) viewModel.addWatchItem(item) else viewModel.updateWatchItem(item)
-        if (ok) { sheet = null; null } else "Kunde inte spara bevakningen. Försök igen."
+        if (ok) { sheet = null; null } else context.getString(R.string.watchlist_spara_fel)
     }
     when (val s = sheet) {
         is WatchSheet.Pair -> PairWatchSheet(repository, s.item, { sheet = null }, save)
@@ -190,14 +197,15 @@ private sealed interface WatchSheet {
 private suspend fun deleteWithUndo(
     viewModel: MainViewModel,
     snackbarHostState: SnackbarHostState,
+    context: android.content.Context,
     item: WatchItem,
     title: String,
 ) {
     if (!viewModel.deleteWatchItem(item)) return
     snackbarHostState.currentSnackbarData?.dismiss()
     val result = snackbarHostState.showSnackbar(
-        message = "Tog bort bevakning för $title",
-        actionLabel = "Ångra",
+        message = context.getString(R.string.watchlist_borttagen, title),
+        actionLabel = context.getString(R.string.watchlist_angra),
         duration = SnackbarDuration.Long,
     )
     if (result == SnackbarResult.ActionPerformed) viewModel.addWatchItem(item)

@@ -49,6 +49,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -92,6 +93,7 @@ internal fun WatchlistScreen(
     lastUpdated: String? = null,
     onRowAction: (WatchRowModel, AlertAction) -> Unit = { _, _ -> },
     onReactivateAll: () -> Unit = {},
+    fabLifted: Boolean = false,
     showSwipeHint: Boolean = false,
     onDismissSwipeHint: () -> Unit = {},
     sparklines: Map<String, List<Double>> = emptyMap(),
@@ -179,7 +181,7 @@ internal fun WatchlistScreen(
             }
         }
     }
-    Box(Modifier.align(Alignment.BottomEnd).padding(Space.screenH)) {
+    Box(Modifier.align(Alignment.BottomEnd).padding(start = Space.screenH, end = Space.screenH, top = Space.screenH, bottom = if (fabLifted) 88.dp else Space.screenH)) {
         var menuOpen by remember { mutableStateOf(false) }
         androidx.compose.material3.FloatingActionButton(onClick = { menuOpen = true }) {
             Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.watchlist_ny_bevakning))
@@ -267,6 +269,8 @@ private fun StockRow(row: WatchRowModel, showDivider: Boolean, sparkline: List<D
 
 @Composable
 private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    androidx.compose.runtime.LaunchedEffect(Unit) { focus.requestFocus() }
     TextField(
         value = query,
         onValueChange = onQueryChange,
@@ -287,7 +291,8 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
             focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
             unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
         ),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Space.screenH, vertical = Space.sm),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Space.screenH, vertical = Space.sm)
+            .focusRequester(focus),
     )
 }
 

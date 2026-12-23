@@ -151,13 +151,21 @@ fun WatchRow(
                         modifier = Modifier.padding(top = 3.dp),
                     )
                 }
-                // Närhet till utlösning: bara för väntande bevakningar inom 10 %; accentfärg inom 2 %.
-                if (!triggered && proximity != null && proximity <= 0.10) {
+                // Närhet till utlösning på alla väntande bevakningar; accentfärg inom 2 %.
+                if (!triggered && proximity != null) {
                     Text(
                         text = stringResource(R.string.watchrow_kvar, String.format(java.util.Locale("sv", "SE"), "%.1f", proximity * 100)),
                         style = MaterialTheme.typography.labelMedium,
                         color = if (proximity <= 0.02) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 2.dp),
+                    )
+                    androidx.compose.material3.LinearProgressIndicator(
+                        progress = { (1.0 - proximity).coerceIn(0.0, 1.0).toFloat() },
+                        modifier = Modifier.padding(top = 3.dp).fillMaxWidth().heightIn(max = 2.dp),
+                        color = if (proximity <= 0.02) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                        trackColor = MaterialTheme.colorScheme.outlineVariant,
+                        gapSize = 0.dp,
+                        drawStopIndicator = {},
                     )
                 }
                 if (staleLabel != null) {

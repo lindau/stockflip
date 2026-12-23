@@ -150,6 +150,16 @@
     <string name="watchlist_utlosta">Utlösta</string>
     <string name="watchlist_sveptips">Svep en rad åt höger för att pausa eller aktivera, åt vänster för att ta bort.</string>
     <string name="watchlist_sveptips_ok">Uppfattat</string>
+    <string name="watchlist_angra">Ångra</string>
+    <string name="watchlist_aktiv">Bevakningen är aktiv</string>
+    <string name="watchlist_pausad">Bevakningen är pausad</string>
+    <string name="watchlist_aterakt_fel">Kunde inte återaktivera bevakningen</string>
+    <string name="watchlist_alla_fel">Kunde inte återaktivera bevakningarna</string>
+    <string name="watchlist_alla_inga">Inga utlösta bevakningar att återaktivera</string>
+    <string name="watchlist_alla_en">1 bevakning återställd</string>
+    <string name="watchlist_alla_flera">%1$d bevakningar återställda</string>
+    <string name="watchlist_spara_fel">Kunde inte spara bevakningen. Försök igen.</string>
+    <string name="watchlist_borttagen">Tog bort bevakning för %1$s</string>
     <string name="watchlist_aterstall_alla">Återaktivera alla</string>
     <string name="watchlist_vantar">Väntar</string>
     <string name="watchlist_sortera">Sortera</string>
