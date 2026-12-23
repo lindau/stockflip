@@ -61,6 +61,7 @@ fun WatchRow(
     hasPodcast: Boolean = false,
     statusSuffix: String? = null,
     logoSymbol: String? = null,
+    proximity: Double? = null,
 ) {
     val triggeredLabel = "Utlöst"
     Column(modifier.fillMaxWidth()) {
@@ -73,6 +74,7 @@ fun WatchRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .then(if (triggered) Modifier.background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)) else Modifier)
                 .heightIn(min = Space.touch)
                 .clickable(onClick = onClick)
                 .padding(horizontal = Space.screenH, vertical = Space.md)
@@ -146,6 +148,15 @@ fun WatchRow(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(top = 3.dp),
+                    )
+                }
+                // Närhet till utlösning: bara för väntande bevakningar inom 10 %; accentfärg inom 2 %.
+                if (!triggered && proximity != null && proximity <= 0.10) {
+                    Text(
+                        text = stringResource(R.string.watchrow_kvar, String.format(java.util.Locale("sv", "SE"), "%.1f", proximity * 100)),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (proximity <= 0.02) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 2.dp),
                     )
                 }
                 if (staleLabel != null) {

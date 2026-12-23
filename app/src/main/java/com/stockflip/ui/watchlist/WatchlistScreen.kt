@@ -400,6 +400,7 @@ private fun SwipeableRow(
                 hasNote = row.hasNote,
                 hasPodcast = row.hasPodcast,
                 logoSymbol = row.symbol,
+                proximity = row.proximity,
             )
         }
     }
