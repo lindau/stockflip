@@ -19,7 +19,6 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Search
@@ -46,6 +45,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -92,18 +92,30 @@ internal fun WatchlistScreen(
     lastUpdated: String? = null,
     onRowAction: (WatchRowModel, AlertAction) -> Unit = { _, _ -> },
     onReactivateAll: () -> Unit = {},
+    showSwipeHint: Boolean = false,
+    onDismissSwipeHint: () -> Unit = {},
     sparklines: Map<String, List<Double>> = emptyMap(),
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    var searchOpen by rememberSaveable { mutableStateOf(false) }
+    Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Column(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().padding(start = Space.screenH, end = Space.md, top = Space.md).heightIn(min = com.stockflip.ui.components.TabHeaderHeight),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text(stringResource(R.string.watchlist_bevakningar), style = MaterialTheme.typography.headlineMedium)
+            Column {
+                Text(stringResource(R.string.watchlist_bevakningar), style = MaterialTheme.typography.headlineMedium)
+                lastUpdated?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onRefresh) { Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.watchlist_uppdatera)) }
+                IconButton(onClick = { if (searchOpen) onQueryChange(""); searchOpen = !searchOpen }) {
+                    Icon(
+                        if (searchOpen) Icons.Outlined.Close else Icons.Outlined.Search,
+                        contentDescription = stringResource(if (searchOpen) R.string.market_rensa_sokning else R.string.watchlist_sok_bland_bevakningar),
+                    )
+                }
                 var sortOpen by remember { mutableStateOf(false) }
                 Box {
                     // Standardsorteringen: neutral ikon. Annars accentfärg och pil som visar riktningen.
@@ -149,26 +161,10 @@ internal fun WatchlistScreen(
                         }
                     }
                 }
-                var menuOpen by remember { mutableStateOf(false) }
-                Box {
-                    IconButton(onClick = { menuOpen = true }) { Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.watchlist_ny_bevakning)) }
-                    com.stockflip.ui.createwatch.AddWatchMenu(
-                        expanded = menuOpen,
-                        onDismiss = { menuOpen = false },
-                        singleLabel = stringResource(R.string.watchlist_aktie_sok_i_marknad),
-                        onSingle = onAddWatch,
-                        onPair = onAddPair,
-                        onCombined = onAddCombined,
-                    )
-                }
             }
         }
-        lastUpdated?.let {
-            Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = Space.screenH))
-        }
         ViewSwitcher(view, onViewChange)
-        SearchField(query, onQueryChange)
+        if (searchOpen || query.isNotEmpty()) SearchField(query, onQueryChange)
         val listEmpty = if (view == WatchView.WATCHES) sections.isEmpty else stockSections.isEmpty
 
         PullToRefreshBox(isRefreshing = isRefreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
@@ -176,12 +172,27 @@ internal fun WatchlistScreen(
                 isLoading && listEmpty -> Column { repeat(6) { SkeletonRow() } }
                 listEmpty && loadError != null ->
                     EmptyState(loadError, actionLabel = stringResource(R.string.watchlist_forsok_igen), onAction = onRefresh)
-                listEmpty && query.isNotBlank() -> EmptyState("Inga träffar för \"${query.trim()}\".")
+                listEmpty && query.isNotBlank() -> EmptyState(stringResource(R.string.watchlist_inga_traffar, query.trim()))
                 listEmpty -> EmptyState(stringResource(R.string.watchlist_inga_bevakningar_an), actionLabel = stringResource(R.string.watchlist_ny_bevakning), onAction = onAddWatch)
                 view == WatchView.STOCKS -> StockList(stockSections, sparklines, onRowClick)
-                else -> WatchList(sections, sparklines, onRowClick, onDelete, onRowAction, onReactivateAll)
+                else -> WatchList(sections, sparklines, onRowClick, onDelete, onRowAction, onReactivateAll, showSwipeHint, onDismissSwipeHint)
             }
         }
+    }
+    Box(Modifier.align(Alignment.BottomEnd).padding(Space.screenH)) {
+        var menuOpen by remember { mutableStateOf(false) }
+        androidx.compose.material3.FloatingActionButton(onClick = { menuOpen = true }) {
+            Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.watchlist_ny_bevakning))
+        }
+        com.stockflip.ui.createwatch.AddWatchMenu(
+            expanded = menuOpen,
+            onDismiss = { menuOpen = false },
+            singleLabel = stringResource(R.string.watchlist_aktie_sok_i_marknad),
+            onSingle = onAddWatch,
+            onPair = onAddPair,
+            onCombined = onAddCombined,
+        )
+    }
     }
 }
 
@@ -202,7 +213,7 @@ private fun WatchSortKey.directionLabelRes(descending: Boolean): Int = when (thi
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ViewSwitcher(view: WatchView, onViewChange: (WatchView) -> Unit) {
-    val options = listOf(WatchView.WATCHES to R.string.watchlist_vy_bevakningar, WatchView.STOCKS to R.string.watchlist_vy_aktier)
+    val options = listOf(WatchView.WATCHES to R.string.watchlist_vy_bevakningar, WatchView.STOCKS to R.string.watchlist_vy_per_aktie)
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = Space.screenH, vertical = Space.sm)) {
         options.forEachIndexed { index, (option, label) ->
             SegmentedButton(
@@ -230,7 +241,7 @@ private fun StockList(
             item(key = "h-pairs") { SectionLabel(stringResource(R.string.watchlist_aktiepar), count = sections.pairs.size) }
             items(sections.pairs, key = { "p-${it.id}" }) { row -> StockRow(row, row != sections.pairs.first(), null, onRowClick) }
         }
-        item(key = "end") { Box(Modifier.height(Space.xxl)) }
+        item(key = "end") { Box(Modifier.height(88.dp)) } // luft under FAB:en
     }
 }
 
@@ -288,8 +299,26 @@ private fun WatchList(
     onDelete: (WatchRowModel) -> Unit,
     onRowAction: (WatchRowModel, AlertAction) -> Unit,
     onReactivateAll: () -> Unit,
+    showSwipeHint: Boolean,
+    onDismissSwipeHint: () -> Unit,
 ) {
     LazyColumn(Modifier.fillMaxSize()) {
+        if (showSwipeHint) {
+            item(key = "swipe-hint") {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = Space.screenH, end = Space.sm, top = Space.sm),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        stringResource(R.string.watchlist_sveptips),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(onClick = onDismissSwipeHint) { Text(stringResource(R.string.watchlist_sveptips_ok)) }
+                }
+            }
+        }
         if (sections.triggered.isNotEmpty()) {
             item(key = "h-triggered") {
                 Box(Modifier.fillMaxWidth()) {
@@ -312,7 +341,7 @@ private fun WatchList(
                 SwipeableRow(row, showDivider = row != sections.waiting.first(), sparklines[row.symbol], onRowClick, onDelete, onRowAction)
             }
         }
-        item(key = "end") { Box(Modifier.height(Space.xxl)) }
+        item(key = "end") { Box(Modifier.height(88.dp)) } // luft under FAB:en
     }
 }
 

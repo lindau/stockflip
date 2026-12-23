@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.ui.res.stringResource
 import com.stockflip.R
@@ -63,7 +64,7 @@ fun WatchRow(
     logoSymbol: String? = null,
     proximity: Double? = null,
 ) {
-    val triggeredLabel = "Utlöst"
+    val triggeredLabel = stringResource(R.string.watchlist_utlost)
     Column(modifier.fillMaxWidth()) {
         if (showDivider) {
             HorizontalDivider(
@@ -160,14 +161,22 @@ fun WatchRow(
                     )
                 }
                 if (staleLabel != null) {
-                    Text(
-                        text = staleLabel,
-                        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp),
-                        color = MaterialTheme.colorScheme.error,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 2.dp),
-                    )
+                    // Dämpad, inte röd: rött är reserverat för kursfall (se Color.kt).
+                    Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.Top) {
+                        Icon(
+                            Icons.Outlined.Schedule,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 1.dp, end = 4.dp).size(12.dp),
+                        )
+                        Text(
+                            text = staleLabel,
+                            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
             if (sparkline != null) Sparkline(sparkline)

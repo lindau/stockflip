@@ -2,6 +2,7 @@
 
 ## 1.3
 
+- Bevakningar: tydligare rader (avstånd till utlösning och tonade utlösta rader), engångstips om svepgesterna och `Ångra` vid pausa/aktivera, sökning bakom förstoringsglaset, `Ny bevakning` som knapp nere till höger, dämpad (inte röd) markering av gamla kurser och vyerna heter nu `Per bevakning` och `Per aktie`
 - Laga: formuläret för kombinerat larm kraschade när ett villkor fick värdet 0 (t.ex. på väg att skriva 0,5) – nu visas ett felmeddelande i stället
 - Kursgrafen visar vilken podd som sagt vad när hårkorset förs nära en poddprick
 - Laga: signalkortet och `Poddar just nu` visades inte i den installerade appen (släppbygget döpte om fälten i poddsignalerna)

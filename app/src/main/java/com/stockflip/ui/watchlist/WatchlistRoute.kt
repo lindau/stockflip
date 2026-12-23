@@ -78,6 +78,7 @@ internal fun WatchlistRoute(
             try { WatchView.valueOf(prefs.getString("watchlist_view", null) ?: "") } catch (e: Exception) { WatchView.WATCHES }
         )
     }
+    var swipeHintSeen by remember { mutableStateOf(prefs.getBoolean("swipe_hint_seen", false)) }
     val stockSections by remember(items, query, triggerTimes, noted, mentioned, sort) {
         derivedStateOf { stockSectionsFor(items, query, triggerTimes, notedTickers = noted, mentionedTickers = mentioned, sort = sort) }
     }
@@ -135,12 +136,19 @@ internal fun WatchlistRoute(
                         val activate = action == AlertAction.Resume
                         if (viewModel.toggleWatchItemActive(target, activate)) {
                             snackbarHostState.currentSnackbarData?.dismiss()
-                            snackbarHostState.showSnackbar(if (activate) "Bevakningen är aktiv" else "Bevakningen är pausad")
+                            val result = snackbarHostState.showSnackbar(
+                                message = if (activate) "Bevakningen är aktiv" else "Bevakningen är pausad",
+                                actionLabel = "Ångra",
+                                duration = SnackbarDuration.Long,
+                            )
+                            if (result == SnackbarResult.ActionPerformed) viewModel.toggleWatchItemActive(target, !activate)
                         }
                     }
                 }
             }
         },
+        showSwipeHint = !swipeHintSeen && sections.triggered.size + sections.waiting.size > 0,
+        onDismissSwipeHint = { swipeHintSeen = true; prefs.edit().putBoolean("swipe_hint_seen", true).apply() },
         onReactivateAll = {
             scope.launch {
                 val count = try { viewModel.reactivateAllTriggered() } catch (e: Exception) { -1 }
